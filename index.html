@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESEN – Gestión de Actividades Extracurriculares</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- TOAST -->
+<div id="toast" role="status" aria-live="polite">
+  <i class="ti ti-check"></i><span id="toast-msg"></span>
+</div>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-icon">
+        <i class="ti ti-award"></i>
+      </div>
+      <div class="l-title">ESEN</div>
+      <div class="l-sub">Sistema de Gestión de Actividades Extracurriculares</div>
+    </div>
+    <div class="login-tabs" role="tablist">
+      <button class="login-tab active" id="tab-admin" onclick="setLoginRole('admin')" role="tab" aria-selected="true">Administrador</button>
+      <button class="login-tab" id="tab-est" onclick="setLoginRole('estudiante')" role="tab" aria-selected="false">Estudiante</button>
+    </div>
+    <div class="form-row">
+      <label class="form-label" for="l-user">Usuario</label>
+      <input class="form-input" type="text" id="l-user" placeholder="Ingresa tu usuario" value="admin01" autocomplete="username">
+    </div>
+    <div class="form-row">
+      <label class="form-label" for="l-pass">Contraseña</label>
+      <input class="form-input" type="password" id="l-pass" placeholder="Contraseña" value="admin123" autocomplete="current-password">
+    </div>
+    <div id="login-error" class="login-error" style="display:none">Usuario o contraseña incorrectos.</div>
+    <button class="btn btn-primary btn-full" onclick="doLogin()">
+      <i class="ti ti-login"></i> Iniciar sesión
+    </button>
+    <div class="login-hint">
+      <b>Demo Admin:</b> admin01 / admin123 &nbsp;|&nbsp; <b>Demo Est:</b> est2021 / est123
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+  <aside id="sidebar">
+    <div id="sidebar-header">
+      <div class="logo"><i class="ti ti-award" style="color:#1D9E75"></i> ESEN</div>
+      <div class="sidebar-sub">Actividades Extracurriculares</div>
+    </div>
+    <nav id="nav-admin">
+      <a class="nav-link active" onclick="showView('dashboard')" data-view="dashboard">
+        <i class="ti ti-layout-dashboard"></i>Panel
+      </a>
+      <a class="nav-link" onclick="showView('actividades')" data-view="actividades">
+        <i class="ti ti-calendar-event"></i>Actividades
+      </a>
+      <a class="nav-link" onclick="showView('estudiantes')" data-view="estudiantes">
+        <i class="ti ti-users"></i>Estudiantes
+      </a>
+      <a class="nav-link" onclick="showView('reportes')" data-view="reportes">
+        <i class="ti ti-chart-bar"></i>Reportes
+      </a>
+    </nav>
+    <nav id="nav-est" style="display:none">
+      <a class="nav-link active" onclick="showView('mi-historial')" data-view="mi-historial">
+        <i class="ti ti-history"></i>Mi historial
+      </a>
+      <a class="nav-link" onclick="showView('actividades-pub')" data-view="actividades-pub">
+        <i class="ti ti-calendar-event"></i>Actividades
+      </a>
+    </nav>
+    <div class="role-badge">
+      <i class="ti ti-user-circle"></i>
+      <div>
+        <div id="role-name" style="font-weight:500;font-size:13px">Administrador</div>
+        <div id="role-label" style="font-size:11px;opacity:0.7">admin01</div>
+      </div>
+      <button class="btn-logout" onclick="logout()" title="Salir"><i class="ti ti-logout"></i></button>
+    </div>
+  </aside>
+
+  <div id="main">
+    <header id="topbar">
+      <button id="menu-toggle" onclick="toggleSidebar()" aria-label="Menú">
+        <i class="ti ti-menu-2"></i>
+      </button>
+      <div class="page-title" id="page-title">Panel de control</div>
+      <div class="topbar-actions">
+        <span id="topbar-date" class="topbar-date"></span>
+      </div>
+    </header>
+
+    <main id="content">
+
+      <!-- DASHBOARD -->
+      <section class="view active" id="view-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#E1F5EE;color:#0F6E56"><i class="ti ti-calendar-event"></i></div>
+            <div class="stat-info">
+              <div class="label">Total actividades</div>
+              <div class="value" id="stat-total">0</div>
+              <div class="change">este ciclo</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#E6F1FB;color:#185FA5"><i class="ti ti-users"></i></div>
+            <div class="stat-info">
+              <div class="label">Participantes</div>
+              <div class="value" id="stat-est">0</div>
+              <div class="change">estudiantes activos</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#FAEEDA;color:#854F0B"><i class="ti ti-clock"></i></div>
+            <div class="stat-info">
+              <div class="label">Horas acumuladas</div>
+              <div class="value" id="stat-hrs">0</div>
+              <div class="change">total validadas</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#FAECE7;color:#993C1D"><i class="ti ti-file-certificate"></i></div>
+            <div class="stat-info">
+              <div class="label">Resoluciones</div>
+              <div class="value" id="stat-res">0</div>
+              <div class="change">emitidas</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Actividades recientes</div>
+            <button class="btn btn-primary btn-sm" onclick="showView('actividades')">
+              <i class="ti ti-arrow-right"></i> Ver todas
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Actividad</th><th>Categoría</th><th>Fecha</th><th>Horas</th><th>Estado</th></tr></thead>
+              <tbody id="dash-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACTIVIDADES (ADMIN) -->
+      <section class="view" id="view-actividades">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Actividades extracurriculares</div>
+            <button class="btn btn-primary" onclick="openModal('add')">
+              <i class="ti ti-plus"></i> Registrar actividad
+            </button>
+          </div>
+          <div class="filter-row">
+            <select class="form-input filter-select" id="filter-cat" onchange="renderActTable()">
+              <option value="">Todas las categorías</option>
+              <option>Académico</option>
+              <option>Deportivo</option>
+              <option>Cultural</option>
+              <option>Voluntariado</option>
+              <option>Liderazgo</option>
+            </select>
+            <input class="form-input filter-month" type="month" id="filter-month" onchange="renderActTable()">
+            <button class="btn btn-sm" onclick="clearFilters()"><i class="ti ti-x"></i> Limpiar</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Actividad</th><th>Categoría</th><th>Resolución</th>
+                  <th>Fecha</th><th>Horas</th><th>Participantes</th><th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="act-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ESTUDIANTES -->
+      <section class="view" id="view-estudiantes">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Relación de estudiantes</div></div>
+          <div class="search-bar">
+            <i class="ti ti-search"></i>
+            <input type="text" placeholder="Buscar por nombre o código..." id="est-search" oninput="renderEstTable()">
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Estudiante</th><th>Código</th><th>Escuela</th><th>Actividades</th><th>Horas totales</th></tr>
+              </thead>
+              <tbody id="est-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- REPORTES -->
+      <section class="view" id="view-reportes">
+        <div class="report-summary">
+          <div class="card" style="margin:0">
+            <div class="card-title" style="margin-bottom:1rem">Horas por categoría</div>
+            <div id="report-cats"></div>
+          </div>
+          <div class="card" style="margin:0">
+            <div class="card-title" style="margin-bottom:1rem">Resumen general</div>
+            <div id="report-gen"></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:1rem">
+          <div class="card-header">
+            <div class="card-title">Detalle de actividades</div>
+            <button class="btn btn-sm" onclick="exportCSV()">
+              <i class="ti ti-download"></i> Exportar CSV
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Actividad</th><th>Categoría</th><th>Horas</th><th>Participantes</th><th>Resolución</th><th>Fecha</th></tr>
+              </thead>
+              <tbody id="report-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MI HISTORIAL (ESTUDIANTE) -->
+      <section class="view" id="view-mi-historial">
+        <div class="stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#E1F5EE;color:#0F6E56"><i class="ti ti-calendar-event"></i></div>
+            <div class="stat-info"><div class="label">Actividades</div><div class="value" id="s-act">0</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#FAEEDA;color:#854F0B"><i class="ti ti-clock"></i></div>
+            <div class="stat-info"><div class="label">Horas acumuladas</div><div class="value" id="s-hrs">0</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#EAF3DE;color:#3B6D11"><i class="ti ti-circle-check"></i></div>
+            <div class="stat-info"><div class="label">Horas validadas</div><div class="value" id="s-val">0</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Historial de participación</div></div>
+          <div id="hist-list"></div>
+        </div>
+      </section>
+
+      <!-- ACTIVIDADES PÚBLICAS (ESTUDIANTE) -->
+      <section class="view" id="view-actividades-pub">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Actividades extracurriculares registradas</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Actividad</th><th>Tipo</th><th>Fecha</th><th>Resolución</th><th>Horas</th></tr>
+              </thead>
+              <tbody id="pub-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- MODAL ACTIVIDAD -->
+<div class="modal-backdrop" id="modal-act" role="dialog" aria-modal="true" aria-labelledby="modal-act-title">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-act-title">Registrar actividad</div>
+      <button class="btn btn-sm" onclick="closeModal('modal-act')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-row">
+      <label class="form-label" for="f-nombre">Nombre de la actividad *</label>
+      <input class="form-input" id="f-nombre" placeholder="Ej: Taller de liderazgo estudiantil">
+    </div>
+    <div class="form-row-2">
+      <div>
+        <label class="form-label" for="f-cat">Categoría *</label>
+        <select class="form-input" id="f-cat">
+          <option>Académico</option>
+          <option>Deportivo</option>
+          <option>Cultural</option>
+          <option>Voluntariado</option>
+          <option>Liderazgo</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label" for="f-horas">Horas *</label>
+        <input class="form-input" id="f-horas" type="number" min="1" placeholder="0">
+      </div>
+    </div>
+    <div class="form-row-2">
+      <div>
+        <label class="form-label" for="f-res">N° de resolución *</label>
+        <input class="form-input" id="f-res" placeholder="Ej: RES-2024-045">
+      </div>
+      <div>
+        <label class="form-label" for="f-fecha">Fecha *</label>
+        <input class="form-input" id="f-fecha" type="date">
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label" for="f-desc">Descripción</label>
+      <textarea class="form-input" id="f-desc" rows="3" placeholder="Descripción breve de la actividad..."></textarea>
+    </div>
+    <div class="form-row">
+      <label class="form-label" for="f-part">Participantes (separados por coma)</label>
+      <input class="form-input" id="f-part" placeholder="Ej: Carlos Mamani, Lucía Torres">
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-act')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveActividad()">
+        <i class="ti ti-check"></i> Guardar
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
